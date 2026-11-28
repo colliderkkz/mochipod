@@ -8,7 +8,7 @@ MochiPod 是一个在 iPod Classic 上复刻拓麻歌子 V3 的游戏。装上 R
   <img src="docs/images/simulator-scenes.png" width="384" alt="模拟器里的夏威夷之旅、棕榈树纪念品和给宝宝喂药的画面">
 </p>
 
-## 从一颗蛋开始
+## 玩法
 
 等蛋孵开，给它取个名字。饿了就在 Click Wheel 上滑到餐具，按一下中央键开饭。想一起玩的时候，有六款小游戏可选。去 Heading 里顶球，或是到 Sprint 里和别的角色赛跑。
 
@@ -34,6 +34,6 @@ MochiPod 是一个在 iPod Classic 上复刻拓麻歌子 V3 的游戏。装上 R
 
 复刻规则、存档兼容性、构建方法和测试记录见[开发笔记](docs/development.md)。
 
-游戏参考了 2006 年美版《Tamagotchi Connection V3》。感谢 MasterPengo 对照原机照片转录角色点阵，也感谢 AM71 整理版本分栏和画表镜像。提示音由游戏自行合成。[角色动作与素材来源](docs/fidelity/POSES.md) · [V3 原版说明书（PDF）](https://tamaplanet.com/images/docs/Tama_Manuals/tama_v3.pdf)
+游戏参考了 2006 年美版《Tamagotchi Connection V3》。[角色动作与素材来源](docs/fidelity/POSES.md) · [V3 原版说明书（PDF）](https://tamaplanet.com/images/docs/Tama_Manuals/tama_v3.pdf)
 
 MochiPod 是非官方爱好者项目，与 Bandai 无关。
