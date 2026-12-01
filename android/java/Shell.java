@@ -65,6 +65,7 @@ final class Shell extends FrameLayout {
         lcd.recolor();invalidate();
     }
     void choose() {
+        cancelKeys();
         int old=selected;
         AlertDialog d=new AlertDialog.Builder(game).setTitle("外壳")
             .setSingleChoiceItems(names,old,(dialog,i)->apply(i))
@@ -105,6 +106,7 @@ final class Shell extends FrameLayout {
         @Override public boolean onTouchEvent(MotionEvent e){
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
+                    lcd.cancel();
                     owner=e.getPointerId(0);down=true;setPressed(true);game.send(code);
                     postDelayed(repeat,500);
                     break;
@@ -123,14 +125,45 @@ final class Shell extends FrameLayout {
             return true;
         }
     }
-    void cancelKeys(){for(Key k:keys)k.cancel();}
+    void cancelKeys(){lcd.cancel();for(Key k:keys)k.cancel();}
     final class LCD extends View {
         final Bitmap bitmap=Bitmap.createBitmap(320,240,Bitmap.Config.ARGB_8888);
         final int[] pixels=new int[320*240];
         byte[] last;
         final Paint pixelPaint=new Paint(0);
         LCD(){super(game);setLayerType(View.LAYER_TYPE_SOFTWARE,null);pixelPaint.setFilterBitmap(false);}
-        void frame(byte[] bits){last=bits;recolor();}
+        int[] regions={};
+        int eventBase,pressed=-1,owner=-1;
+        void frame(byte[] bits,int[] next,int base){
+            if(base!=eventBase || next.length!=regions.length) cancel();
+            last=bits;regions=next;eventBase=base;recolor();
+        }
+        void cancel(){pressed=-1;owner=-1;invalidate();}
+        int hit(float px,float py){
+            float x=px*320/getWidth(),y=py*240/getHeight();
+            for(int i=0;i<regions.length;i+=4)
+                if(x>=regions[i] && x<regions[i+2] && y>=regions[i+1] && y<regions[i+3])return i;
+            return -1;
+        }
+        @Override public boolean onTouchEvent(MotionEvent e){
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_DOWN:
+                    for(Key k:keys)if(k.down)return false;
+                    pressed=hit(e.getX(),e.getY());
+                    if(pressed<0)return false;
+                    owner=e.getPointerId(0);invalidate();break;
+                case MotionEvent.ACTION_MOVE:
+                    int i=e.findPointerIndex(owner);
+                    if(i<0 || hit(e.getX(i),e.getY(i))!=pressed)cancel();
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if(owner==e.getPointerId(0) && pressed>=0 && hit(e.getX(),e.getY())==pressed)
+                        game.send(eventBase+pressed/4);
+                    cancel();break;
+                case MotionEvent.ACTION_POINTER_DOWN: case MotionEvent.ACTION_CANCEL:cancel();break;
+            }
+            return true;
+        }
         void recolor(){
             if(last!=null){
                 for(int y=0;y<240;y++)for(int x=0;x<320;x++)
@@ -142,6 +175,15 @@ final class Shell extends FrameLayout {
         @Override protected void onDraw(Canvas c){
             c.drawColor(colors[5]);
             if(last!=null)c.drawBitmap(bitmap,null,new Rect(0,0,getWidth(),getHeight()),pixelPaint);
+            if(pressed>=0){
+                c.save();c.scale(getWidth()/320f,getHeight()/240f);
+                int x=regions[pressed]+2,y=regions[pressed+1]+2;
+                int r=regions[pressed+2]-2,b=regions[pressed+3]-2;
+                pixelPaint.setColor(colors[6]);
+                c.drawRect(x,y,x+7,y+2,pixelPaint);c.drawRect(x,y,x+2,y+7,pixelPaint);
+                c.drawRect(r-7,b-2,r,b,pixelPaint);c.drawRect(r-2,b-7,r,b,pixelPaint);
+                c.restore();
+            }
         }
     }
     // Coordinates in a 360 by 564 design area; fit both safe dimensions.

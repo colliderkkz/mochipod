@@ -9,7 +9,7 @@ import java.util.HashMap;
 
 public final class Game extends Activity {
     static { System.loadLibrary("mochipod"); }
-    private native int runGame(String path);
+    private native int runGame(String path, boolean direct);
     private native boolean checkpoint();
     final Handler main = new Handler(Looper.getMainLooper());
     final ArrayDeque<Integer> events = new ArrayDeque<>();
@@ -31,7 +31,7 @@ public final class Game extends Activity {
         thread=new Thread(() -> {
             int result;
             synchronized(Game.class) {
-                result=runGame(getFilesDir().getAbsolutePath());
+                result=runGame(getFilesDir().getAbsolutePath(),initialTouch());
                 for (AudioTrack track : tones.values()) track.release();
             }
             synchronized(Game.this) { ended=true; notifyAll(); }
@@ -60,7 +60,7 @@ public final class Game extends Activity {
     synchronized void send(int event) {
         if (!paused && !stopped) {events.add(event); notifyAll();}
     }
-    @Override public void onBackPressed() {send(8);send(8|128);}
+    @Override public void onBackPressed() {shell.lcd.cancel();send(8);send(8|128);}
 
     // All native callbacks execute serially on the game thread.
     synchronized int poll(int timeout) {
@@ -82,7 +82,19 @@ public final class Game extends Activity {
     }
     long wallSeconds() {return System.currentTimeMillis()/1000L;}
     void message(String msg) {runOnUiThread(()->Toast.makeText(this,msg,Toast.LENGTH_LONG).show());}
-    void frame(byte[] bits) {runOnUiThread(()->shell.lcd.frame(bits));}
+    private boolean initialTouch() {
+        if (!getPreferences(0).contains("directTouch")) {
+            try {
+                android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);
+                saveTouch(info.firstInstallTime==info.lastUpdateTime);
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return getPreferences(0).getBoolean("directTouch",true);
+    }
+    void saveTouch(boolean direct) {getPreferences(0).edit().putBoolean("directTouch",direct).apply();}
+    void frame(byte[] bits,int[] regions,int base) {runOnUiThread(()->shell.lcd.frame(bits,regions,base));}
     void note(int hz,int ms,int amplitude) {
         String key=hz+"/"+ms;
         AudioTrack track=tones.get(key);

@@ -64,7 +64,12 @@ int ui_count(const Ui *u,const Pet *p)
     case ACTIV_MENU:return 5;
     case ITEMS:return owned_count(p,false,false);
     case OPTIONS: return 5;
+    #ifdef __ANDROID__
+    case INTERACTION: return 2;
+    case SETTINGS: return 6;
+#else
     case SETTINGS: return 5;
+#endif
     case DISPLAY_TEST: return DISPLAY_TEST_PAGES;
     case GAMES: return play_available(p);
     case SHOP: return 4;
@@ -130,7 +135,13 @@ static void confirm(Ui *u,Pet *p)
         if (choice==0) back(u);
         else enter(u,((const enum Page[]){HOME,SETTINGS,CLOCK,EXIT_ASK,HATCH_ASK})[choice]);
         break;
+#ifdef __ANDROID__
+    case INTERACTION: u->direct_touch=choice!=0;back(u);break;
+#endif
     case SETTINGS:
+#ifdef __ANDROID__
+        if (choice==5) {enter(u,INTERACTION);u->choice=u->direct_touch;break;}
+#endif
         if (choice==0) { enter(u,INPUT_MODE); u->choice=u->mode; }
         else if (choice==1) enter(u,DISPLAY_TEST);
         else if (choice==2) p->muted^=1;

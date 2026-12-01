@@ -77,6 +77,9 @@ static void paint(const Ui *ui)
     /* 9600 bytes: keep this off the Rockbox plugin stack. */
     static Display display;
     draw_frame(&display,&pet,ui);
+#ifdef __ANDROID__
+    if (touch_layout(&display,&pet,ui)) invalidate_lcd=true;
+#endif
     static Display previous;
     int first=LCD_ROWS/8,last=-1;
     for (int row=0;row<LCD_ROWS/8;++row) {
@@ -291,6 +294,9 @@ enum plugin_status plugin_start(const void *parameter)
     }
     Ui ui;
     ui_start(&ui);
+#ifdef __ANDROID__
+    ui.direct_touch=initial_touch;
+#endif
     ui_growth(&ui,&pet,previous);
     unsigned saved_form=pet.character;
     ui.mode=rb->file_exists(CLASSIC_PREF)?CLASSIC_V3:NATIVE_IPOD;
@@ -342,9 +348,18 @@ enum plugin_status plugin_start(const void *parameter)
         }
         int btn=rb->button_get_w_tmo(MAX(1,next-*rb->current_tick));
         enum Control key;
-        if (control_event(btn,&key)) {
+        if (control_event(btn,&key)
+#ifdef __ANDROID__
+            || btn>=TOUCH_EVENT
+#endif
+        ) {
             enum Phase phase=(btn&BUTTON_REL)?RELEASED:(btn&BUTTON_REPEAT)?REPEATED:PRESSED;
-            enum Command cmd=wheel_command(&input,&ui,key,phase,(uint32_t)*rb->current_tick,HZ);
+            enum Command cmd;
+#ifdef __ANDROID__
+            if (btn>=TOUCH_EVENT) cmd=touch_command(btn,&ui);
+            else
+#endif
+            cmd=wheel_command(&input,&ui,key,phase,(uint32_t)*rb->current_tick,HZ);
             if (cmd==CMD_NONE) continue;
             redraw=true;
             enum InputMode before=ui.mode;
@@ -356,6 +371,9 @@ enum plugin_status plugin_start(const void *parameter)
             before_action=pet;
             Feedback before_key=feedback_sample(&pet,&ui);
             ui_command(&ui,&pet,cmd);
+#ifdef __ANDROID__
+            if (before_key.page==INTERACTION && cmd==CMD_OK) save_touch(ui.direct_touch);
+#endif
             enum Cue cue=feedback_change(before_key,&pet,&ui,cmd);
             if (cue!=SILENT) sound=(Sound){cue,0};
             if (pet.muted) sound=(Sound){0};

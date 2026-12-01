@@ -643,7 +643,19 @@ void draw_frame(Display *d,const Pet *p,const Ui *u)
         centered(d,60,"Menu",2);
         centered(d,112,((const char*[]){"Continue","Settings","Clock","Save & exit","New game"})[u->choice],3);
         break;
+#ifdef __ANDROID__
+    case INTERACTION:
+        centered(d,56,"Interaction",2);
+        centered(d,94,u->choice==0?"> Classic":"Classic",3);
+        centered(d,146,u->choice==1?"> Touch":"Touch",3);
+        break;
+#endif
     case SETTINGS:
+#ifdef __ANDROID__
+        if (u->choice==5) {
+            centered(d,60,"Settings",2);centered(d,112,"Interaction",3);break;
+        }
+#endif
         centered(d,60,"Settings",2);
         centered(d,112,((const char*[]){"Controls","Display test",p->muted?"Sound: off":"Sound: on",p->paused?"Resume pet":"Pause pet",((const char*[]){"Volume: low","Volume: medium","Volume: high"})[p->sound_level]})[u->choice],3);
         break;

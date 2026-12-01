@@ -4,7 +4,11 @@
 
 enum Page { TITLE, HOME, STATUS, FOOD, TRAIN, ACTIV_MENU, SHOP, ITEMS, USING_ITEM,
             DISH, GAMES, PLAYING, CLOCK, NOTICE, OPTIONS, SETTINGS, INPUT_MODE,
-            DISPLAY_TEST, EXIT_ASK, HATCH_ASK, REPLACE_ASK, NOTEBOOK, LINEAGE, OFFER, WEDDING, DEPARTURE, MEMORIAL, CLERK, SHOP_CODE, PASSWORD, CLAIM, SOUVENIRS, DONATION, DONATE_ASK, JOURNAL, PROGRESS };
+            DISPLAY_TEST, EXIT_ASK, HATCH_ASK, REPLACE_ASK, NOTEBOOK, LINEAGE, OFFER, WEDDING, DEPARTURE, MEMORIAL, CLERK, SHOP_CODE, PASSWORD, CLAIM, SOUVENIRS, DONATION, DONATE_ASK, JOURNAL, PROGRESS
+#ifdef __ANDROID__
+            , INTERACTION
+#endif
+ };
 enum Icon { IC_STATUS, IC_FEED, IC_TOILET, IC_GAME, IC_CONNECT, IC_LIGHT,
             IC_MEDICINE, IC_DISCIPLINE, IC_FRIENDS, IC_ATTENTION, ICON_COUNT };
 extern const char *const icon_names[ICON_COUNT];
@@ -23,6 +27,9 @@ typedef struct {
     char entry[11];
     unsigned growth_from, growth_frames;
     bool snack_menu, refused_meal, exit_requested;
+#ifdef __ANDROID__
+    bool direct_touch;
+#endif
     enum InputMode mode;
     MenuFocus parents[10];
     unsigned depth, frame, minute_frame, animation_minute, offer_frame;

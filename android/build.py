@@ -45,7 +45,9 @@ out.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(dir=out) as tmp:
     work = Path(tmp)
     apk = work/"base.apk"
-    run(bt/("aapt2"+exe),"link","-I",android,"--manifest",here/"AndroidManifest.xml","-o",apk)
+    resources = work/"resources.zip"
+    run(bt/("aapt2"+exe),"compile","--dir",here/"res","-o",resources)
+    run(bt/("aapt2"+exe),"link",resources,"-I",android,"--manifest",here/"AndroidManifest.xml","-o",apk)
     classes = work/"classes"
     classes.mkdir()
     run("javac","--release","8","-encoding","UTF-8","-classpath",android,"-d",classes,

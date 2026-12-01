@@ -7,6 +7,8 @@
 /* Compile these unchanged so review screens can also use the original LCD font. */
 #include "../../src/render/lcd.c"
 #include "pad.h"
+#include "touch.h"
+static void save_touch(bool enabled);
 #define wheel_command pad_command
 #include "../../src/platform/rockbox.c"
 #undef wheel_command
@@ -14,6 +16,8 @@
 static JNIEnv *env;
 static jobject host;
 static jmethodID clock_method,poll_method,frame_method,note_method,message_method;
+static jmethodID touch_method;
+static void save_touch(bool enabled) { (*env)->CallVoidMethod(env,host,touch_method,(jboolean)enabled); }
 static int directory;
 static long ticks;
 static Display screen;
@@ -56,7 +60,12 @@ static void flush(void) {
     jbyteArray bytes=(*env)->NewByteArray(env,sizeof screen);
     if (!bytes) return;
     (*env)->SetByteArrayRegion(env,bytes,0,sizeof screen,(jbyte *)&screen);
-    (*env)->CallVoidMethod(env,host,frame_method,bytes);
+    int count=pet.clock_hold?0:layout.count;
+    jintArray regions=(*env)->NewIntArray(env,count*4);
+    if (!regions) {(*env)->DeleteLocalRef(env,bytes);return;}
+    for (int i=0;i<count;i++) (*env)->SetIntArrayRegion(env,regions,4*i,4,layout.targets[i].rect);
+    (*env)->CallVoidMethod(env,host,frame_method,bytes,regions,TOUCH_EVENT+(touch_generation<<4));
+    (*env)->DeleteLocalRef(env,regions);
     (*env)->DeleteLocalRef(env,bytes);
 }
 static void flush_rect(int x,int y,int w,int h) {(void)x;(void)y;(void)w;(void)h;flush();}
@@ -85,6 +94,7 @@ static void note(unsigned hz,unsigned ms,unsigned volume) {
 static int poll_event(long timeout) {
     int result=(*env)->CallIntMethod(env,host,poll_method,(jint)(timeout*10));
     sample_tick();
+    if (result>=TOUCH_EVENT) return pet.clock_hold?BUTTON_NONE:result;
     if (result & 1024) {
         int button=result & BUTTON_MAIN;
         if (button==BUTTON_LEFT) keys[CLICK_LEFT]=(PadKey){0};
@@ -122,8 +132,8 @@ const struct AndroidPlatform *const rb=&android_api;
 JNIEXPORT jboolean JNICALL Java_org_mochipod_v3_Game_checkpoint(JNIEnv *e,jobject self) {
     (void)e;(void)self;return persist();
 }
-JNIEXPORT jint JNICALL Java_org_mochipod_v3_Game_runGame(JNIEnv *e,jobject self,jstring path) {
-    env=e;host=self;
+JNIEXPORT jint JNICALL Java_org_mochipod_v3_Game_runGame(JNIEnv *e,jobject self,jstring path,jboolean direct) {
+    env=e;host=self;initial_touch=direct;layout=(TouchLayout){0};
     const char *p=(*e)->GetStringUTFChars(e,path,NULL);
     directory=open(p,O_RDONLY|O_DIRECTORY);
     (*e)->ReleaseStringUTFChars(e,path,p);
@@ -131,7 +141,8 @@ JNIEXPORT jint JNICALL Java_org_mochipod_v3_Game_runGame(JNIEnv *e,jobject self,
     jclass cls=(*e)->GetObjectClass(e,self);
     clock_method=(*e)->GetMethodID(e,cls,"wallSeconds","()J");
     poll_method=(*e)->GetMethodID(e,cls,"poll","(I)I");
-    frame_method=(*e)->GetMethodID(e,cls,"frame","([B)V");
+    frame_method=(*e)->GetMethodID(e,cls,"frame","([B[II)V");
+    touch_method=(*e)->GetMethodID(e,cls,"saveTouch","(Z)V");
     note_method=(*e)->GetMethodID(e,cls,"note","(III)V");
     message_method=(*e)->GetMethodID(e,cls,"message","(Ljava/lang/String;)V");
     sample_tick();clear();
