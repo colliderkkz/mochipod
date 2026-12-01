@@ -6,7 +6,11 @@
 
 ### 安装与操作
 
-在 Android 7.0 或更新版本上打开 [MochiPod 1.0.2 APK](downloads/MochiPod-1.0.2.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.0.2.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+在 Android 7.0 或更新版本上打开 [MochiPod 1.1.0 APK](downloads/MochiPod-1.1.0.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.1.0.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+
+**1.1.0 交互更新**　新安装默认可以直接点主画面的功能图标。在餐食、商店和道具页面，点左右像素箭头浏览，点当页的项目确认。状态页也可以点内容翻到下一页。游戏内的菜单沿用英文。
+
+已有玩家覆盖安装后默认使用三键。要切换，按系统返回打开 Menu，进入 Settings → Interaction。选 Classic（经典模式）或 Touch（触屏模式），按 B 确认。设置立即生效并保存在本机。Touch 下也可以随时使用三键。桌面图标已更新为像素宠物掌机。
 
 | 按键 | 在游戏里的作用 |
 |---|---|
