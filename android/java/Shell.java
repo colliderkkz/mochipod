@@ -22,6 +22,7 @@ final class Shell extends FrameLayout {
     final int[] colors=new int[7];
     final Game game;
     final LCD lcd;
+    IconPicker picker;
     final Button theme;
     final Key[] keys=new Key[3];
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -200,6 +201,7 @@ final class Shell extends FrameLayout {
         unit=Math.min(getWidth()/360f,(getHeight()-corner)/564f);
         mid=getWidth()/2f;top=Math.max(corner,(getHeight()-564*unit)/2);
         place(lcd,38,152,284,213);
+        if(picker!=null)place(picker,18,52,324,359);
         for(int i=0;i<3;i++){
             keys[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,12*unit);
             place(keys[i],66+i*86,428,56,56);

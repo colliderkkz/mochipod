@@ -372,6 +372,7 @@ enum plugin_status plugin_start(const void *parameter)
             Feedback before_key=feedback_sample(&pet,&ui);
             ui_command(&ui,&pet,cmd);
 #ifdef __ANDROID__
+            if (before_key.page==SETTINGS && ui.page==SETTINGS && ui.choice==6 && cmd==CMD_OK) open_icons();
             if (before_key.page==INTERACTION && cmd==CMD_OK) save_touch(ui.direct_touch);
 #endif
             enum Cue cue=feedback_change(before_key,&pet,&ui,cmd);

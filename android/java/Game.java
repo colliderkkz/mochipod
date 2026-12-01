@@ -7,7 +7,7 @@ import android.widget.*;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 
-public final class Game extends Activity {
+public class Game extends Activity {
     static { System.loadLibrary("mochipod"); }
     private native int runGame(String path, boolean direct);
     private native boolean checkpoint();
@@ -18,9 +18,39 @@ public final class Game extends Activity {
     private Shell shell;
     private final HashMap<String,AudioTrack> tones = new HashMap<>();
 
+    AppIcons icons;
+    private int pendingIcon=-1;
+    @Override public android.content.SharedPreferences getPreferences(int mode) {
+        // Keep 1.1.0 preferences across the original launcher name and every alias.
+        return getSharedPreferences("Game",mode);
+    }
+    void openIcons() {runOnUiThread(()->{
+        if(isFinishing() || isDestroyed() || shell.picker!=null)return;
+        shell.cancelKeys();
+        shell.picker=new IconPicker(this);shell.addView(shell.picker);
+        shell.theme.setEnabled(false);
+    });}
+    void closeIcons() {
+        shell.removeView(shell.picker);shell.picker=null;shell.theme.setEnabled(true);
+    }
+    synchronized void requestIcon(int index){pendingIcon=index;notifyAll();}
+    private void applyPendingIcon() {
+        int index=pendingIcon;pendingIcon=-1;
+        int previous=icons.selected();
+        if(checkpoint()) {
+            try {icons.apply(index);message("图标已切换，桌面可能稍后刷新");}
+            catch(RuntimeException e) {
+                try {icons.apply(previous);} catch(RuntimeException retry){android.util.Log.e("MochiPod","Icon recovery",retry);}
+                message("桌面图标切换失败");
+            }
+        } else message("存档写入失败，请重试");
+        runOnUiThread(()->{if(shell.picker!=null)shell.picker.applied();});
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        icons=new AppIcons(this);
+        try {icons.apply(icons.selected());} catch(RuntimeException e) {message("桌面图标暂时无法同步");}
         shell=new Shell(this);
         setContentView(shell);
     }
@@ -58,6 +88,7 @@ public final class Game extends Activity {
         stopped=true; notifyAll(); super.onDestroy();
     }
     synchronized void send(int event) {
+        if(shell.picker!=null){shell.picker.key(event);return;}
         if (!paused && !stopped) {events.add(event); notifyAll();}
     }
     @Override public void onBackPressed() {shell.lcd.cancel();send(8);send(8|128);}
@@ -65,7 +96,8 @@ public final class Game extends Activity {
     // All native callbacks execute serially on the game thread.
     synchronized int poll(int timeout) {
         try {
-            if (events.isEmpty() && !paused && !stopped) wait(Math.max(1,timeout));
+            if (pendingIcon<0 && events.isEmpty() && !paused && !stopped) wait(Math.max(1,timeout));
+            if(pendingIcon>=0 && !stopped)applyPendingIcon();
             if (paused && !stopped && !saved && !events.isEmpty()) return events.remove();
             while (paused && !stopped) {
                 if (!saved) {

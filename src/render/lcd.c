@@ -652,8 +652,8 @@ void draw_frame(Display *d,const Pet *p,const Ui *u)
 #endif
     case SETTINGS:
 #ifdef __ANDROID__
-        if (u->choice==5) {
-            centered(d,60,"Settings",2);centered(d,112,"Interaction",3);break;
+        if (u->choice>=5) {
+            centered(d,60,"Settings",2);centered(d,112,u->choice==5?"Interaction":"App Icon",3);break;
         }
 #endif
         centered(d,60,"Settings",2);

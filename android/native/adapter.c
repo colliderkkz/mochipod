@@ -9,6 +9,7 @@
 #include "pad.h"
 #include "touch.h"
 static void save_touch(bool enabled);
+static void open_icons(void);
 #define wheel_command pad_command
 #include "../../src/platform/rockbox.c"
 #undef wheel_command
@@ -16,7 +17,8 @@ static void save_touch(bool enabled);
 static JNIEnv *env;
 static jobject host;
 static jmethodID clock_method,poll_method,frame_method,note_method,message_method;
-static jmethodID touch_method;
+static jmethodID touch_method,icons_method;
+static void open_icons(void) { (*env)->CallVoidMethod(env,host,icons_method); }
 static void save_touch(bool enabled) { (*env)->CallVoidMethod(env,host,touch_method,(jboolean)enabled); }
 static int directory;
 static long ticks;
@@ -142,6 +144,7 @@ JNIEXPORT jint JNICALL Java_org_mochipod_v3_Game_runGame(JNIEnv *e,jobject self,
     clock_method=(*e)->GetMethodID(e,cls,"wallSeconds","()J");
     poll_method=(*e)->GetMethodID(e,cls,"poll","(I)I");
     frame_method=(*e)->GetMethodID(e,cls,"frame","([B[II)V");
+    icons_method=(*e)->GetMethodID(e,cls,"openIcons","()V");
     touch_method=(*e)->GetMethodID(e,cls,"saveTouch","(Z)V");
     note_method=(*e)->GetMethodID(e,cls,"note","(III)V");
     message_method=(*e)->GetMethodID(e,cls,"message","(Ljava/lang/String;)V");

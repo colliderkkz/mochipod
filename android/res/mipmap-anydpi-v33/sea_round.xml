@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background><bitmap android:src="@drawable/sea_bg" android:filter="false" android:gravity="fill"/></background>
+    <foreground><bitmap android:src="@drawable/sea_fg" android:filter="false" android:gravity="fill"/></foreground>
+    <monochrome><bitmap android:src="@drawable/sea_mono" android:filter="false" android:gravity="fill"/></monochrome>
+</adaptive-icon>
