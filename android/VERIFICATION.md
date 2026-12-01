@@ -2,6 +2,25 @@
 
 基准为 `a3b42b76dc70cbaf015705c67e715dc37a7d3bb0`。开发前，远端 main 与已有 MochiPod-apk 均指向此提交。Android 构建直接编译这一版的 C 源文件，包括 rockbox.c 的游戏循环；平台适配位于 native/adapter.c。Java 外壳使用系统 Activity、Canvas 和 AudioTrack，便于使用 SDK 直接构建。Android APK 不依赖 Rockbox 固件、Kotlin 运行库或第三方手游引擎。
 
+## 1.1.1 应用图标
+
+交付包为 `org.mochipod.v3`，versionCode 5，保留 v2 / v3 签名。APK SHA-256 为 `1e1d0f6b548e8a7d6b38aec92e43b3544fea40a0d8b0d1d3b6c31816efefc5bb`。证书 SHA-256 与 1.1.0 相同。
+
+| 检查项 | 验证方式与结果 |
+|---|---|
+| 图稿 | 九张 96×96 原图均在整数网格重绘。逐像素检查 LCD 中所有 28×32 个位置，匹配仓库 14×16 Mametchi 点阵的两倍复制，包括角色内部的留白。 |
+| Android 11 / API 30 | 在三列设置网格中实际切换全部九款。每次核对启用的 MAIN/LAUNCHER 入口仅一个、游戏进程 PID 连续、樱花粉外壳偏好保留。经典模式下点图无操作，A 移动、B 切换、C 返回。 |
+| Android 13 / API 33 | 空白模拟器首次安装默认奶油麻薯。逐款选择后回到 Launcher3，核对应用列表只显示一个 MochiPod，截图核对图案并逐次点击重新打开，检查网格勾选项。另在设备上加载每个别名对应的 AdaptiveIconDrawable，实际绘制全部九个 monochrome 图层并检查透明和着色像素。 |
+| 桌面 | Android 11 的 Launcher3 主屏实际放置并启动奶油麻薯和午夜蓝图标。另将 Android 13 的九次应用列表截图按原始像素裁出图标与应用名并排对照。 |
+| 更新与存档 | 在已有成年测试宠物的模拟器从 1.1.0 覆盖安装交付包，安装前及首次启动前的两个 v12 存档槽 SHA-256 分别一致。选择午夜蓝后再次覆盖安装 1.1.1，验证唯一路径仍为午夜蓝，冷启动读取原宠物阶段、名字及世代。 |
+| 旧资源 | 检查 APK 中普通和圆形启动资源的 mdpi、hdpi、xhdpi、xxhdpi、xxxhdpi 位图，以及 v26、v33 自适应资源。Android 7.x 的 Launcher 未做设备实测。 |
+
+桌面入口保留了旧版默认组件名；所有别名先进入短暂的启动 Activity，再打开独立的游戏任务。切换前由游戏线程执行现有存档检查点。Android 13 及以上批量更新组件，旧版先启用目标再清理旧入口，应用启动时会按已保存的选择核对入口状态。
+
+本轮设备实测均使用 x86_64 AOSP 模拟器。小米、华为、OPPO、vivo、三星等厂商桌面的缓存刷新时间、固定快捷方式保留情况，以及各厂商主题着色效果尚未实机验证。
+
+[选择界面](screenshots/1.1.1/picker.png) · [奶油麻薯桌面](screenshots/1.1.1/desktop-cream.png) · [午夜蓝桌面](screenshots/1.1.1/desktop-midnight.png) · [九款 Launcher3 对照](screenshots/1.1.1/launcher-nine.png)
+
 ## 1.1.0 触屏与覆盖升级
 
 在 Android 11（API 30）x86_64 AOSP 模拟器上安装并运行签名交付包。包名为 `org.mochipod.v3`，versionCode 为 4，v2、v3 验签通过，证书指纹与首版一致。APK 的 SHA-256 为 `1071b938d509edc34472970201b71dca14f9abc2dd437d25605e4692f9e6bc2a`。

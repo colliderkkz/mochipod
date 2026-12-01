@@ -6,7 +6,11 @@
 
 ### 安装与操作
 
-在 Android 7.0 或更新版本上打开 [MochiPod 1.1.0 APK](downloads/MochiPod-1.1.0.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.1.0.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+在 Android 7.0 或更新版本上打开 [MochiPod 1.1.1 APK](downloads/MochiPod-1.1.1.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.1.1.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+
+**1.1.1 应用图标**　在 Settings → App Icon 中选择九款像素掌机图标。默认款是奶油麻薯，勾号标记当前使用的图标。触屏模式可直接点预览，两种模式都可用 A 移动、B 应用、C 返回。桌面图标和机身外壳分别保存。切换后桌面可能需要片刻刷新。
+
+[九款预览](icons/preview.png) · [原始像素 PNG](icons/MochiPod-pixels.zip) · [模拟器桌面效果](screenshots/1.1.1/launcher-nine.png)
 
 **1.1.0 交互更新**　新安装默认可以直接点主画面的功能图标。在餐食、商店和道具页面，点左右像素箭头浏览，点当页的项目确认。状态页也可以点内容翻到下一页。游戏内的菜单沿用英文。
 
