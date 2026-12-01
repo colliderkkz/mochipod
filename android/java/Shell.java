@@ -37,7 +37,19 @@ final class Shell extends FrameLayout {
         for(int i=0;i<keys.length;i++) {
             keys[i]=new Key(labels[i],descriptions[i],codes[i]);addView(keys[i]);
         }
-        theme=new Button(game);theme.setText("CONNECTION  ◦");theme.setLetterSpacing(.08f);theme.setStateListAnimator(null);
+        theme=new Button(game){
+            final Paint swatch=new Paint(Paint.ANTI_ALIAS_FLAG);
+            final int[] shades={0xffdbabb9,0xffa3c8b5,0xffb7a6cd};
+            @Override protected void onDraw(Canvas canvas){
+                float radius=getWidth()*.085f;
+                float y=getHeight()/2f;
+                for(int i=0;i<shades.length;i++){
+                    swatch.setColor(shades[i]);
+                    canvas.drawCircle(getWidth()/2f+(i-1)*radius*2.4f,y,radius,swatch);
+                }
+            }
+        };
+        theme.setStateListAnimator(null);
         theme.setContentDescription("选择外壳主题");theme.setPadding(0,0,0,0);
         theme.setOnClickListener(v->choose());addView(theme);
         apply(game.getPreferences(0).getInt("shell",0));
@@ -47,7 +59,7 @@ final class Shell extends FrameLayout {
         String[] tokens=finishes[selected].split(" ");
         for(int i=0;i<colors.length;i++) colors[i]=Color.parseColor("#"+tokens[i]);
         for(Key k:keys) k.finish();
-        theme.setBackgroundColor(Color.TRANSPARENT);theme.setTextColor(colors[4]);
+        theme.setBackgroundColor(Color.TRANSPARENT);
         game.getWindow().setStatusBarColor(BACKDROP);game.getWindow().setNavigationBarColor(BACKDROP);
         game.getWindow().getDecorView().setSystemUiVisibility(0);
         lcd.recolor();invalidate();
@@ -141,15 +153,18 @@ final class Shell extends FrameLayout {
         v.layout(l,t,l+width,t+height);
     }
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
-        unit=Math.min(getWidth()/360f,getHeight()/570f);
-        mid=getWidth()/2f;top=(getHeight()-564*unit)/2;
+        int target=Math.round(48*getResources().getDisplayMetrics().density);
+        int corner=Math.min(target,Math.min(getWidth()/4,getHeight()/6));
+        unit=Math.min(getWidth()/360f,(getHeight()-corner)/564f);
+        mid=getWidth()/2f;top=Math.max(corner,(getHeight()-564*unit)/2);
         place(lcd,38,152,284,213);
         for(int i=0;i<3;i++){
             keys[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,12*unit);
             place(keys[i],66+i*86,428,56,56);
         }
-        theme.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,13*unit);
-        place(theme,103,490,154,48);
+        theme.measure(MeasureSpec.makeMeasureSpec(corner,MeasureSpec.EXACTLY),
+                      MeasureSpec.makeMeasureSpec(corner,MeasureSpec.EXACTLY));
+        theme.layout(getWidth()-corner,0,getWidth(),corner);
     }
     @Override protected void onDraw(Canvas c){
         c.drawColor(BACKDROP);
