@@ -6,7 +6,10 @@
 #include "plugin.h"
 /* Compile these unchanged so review screens can also use the original LCD font. */
 #include "../../src/render/lcd.c"
+#include "pad.h"
+#define wheel_command pad_command
 #include "../../src/platform/rockbox.c"
+#undef wheel_command
 
 static JNIEnv *env;
 static jobject host;
@@ -60,6 +63,10 @@ static void flush_rect(int x,int y,int w,int h) {(void)x;(void)y;(void)w;(void)h
 static void clear(void) {memset(&screen,0,sizeof screen);}
 static void line(int x,int y,const char *s) {
     if (!strcmp(s,"Check date/time in Rockbox.")) s="Check Android date and time.";
+    char buf[96];
+    if (!strncmp(s,"SELECT:",7)) {snprintf(buf,sizeof buf,"B:%s",s+7);s=buf;}
+    else if (!strncmp(s,"MENU:",5)) {snprintf(buf,sizeof buf,"C:%s",s+5);s=buf;}
+    else if (!strncmp(s,"PLAY:",5)) {snprintf(buf,sizeof buf,"A:%s",s+5);s=buf;}
     write_text(&screen,x,y,s,&menu,1);
 }
 static void formatted(int x,int y,const char *format,...) {
@@ -78,6 +85,20 @@ static void note(unsigned hz,unsigned ms,unsigned volume) {
 static int poll_event(long timeout) {
     int result=(*env)->CallIntMethod(env,host,poll_method,(jint)(timeout*10));
     sample_tick();
+    if (result & 1024) {
+        int button=result & BUTTON_MAIN;
+        if (button==BUTTON_LEFT) keys[CLICK_LEFT]=(PadKey){0};
+        if (button==BUTTON_RIGHT) keys[CLICK_RIGHT]=(PadKey){0};
+        if (button==BUTTON_SELECT) keys[CLICK_CENTER]=(PadKey){0};
+        return BUTTON_NONE;
+    }
+    if (result==BUTTON_MAIN || pet.clock_hold) memset(keys,0,sizeof keys);
+    if (pet.clock_hold) {
+        int button=result & BUTTON_MAIN;
+        if (result & BUTTON_REPEAT) return BUTTON_NONE;
+        if (button==BUTTON_LEFT) return BUTTON_PLAY | (result & BUTTON_REL);
+        if (button==BUTTON_RIGHT) return BUTTON_MENU | (result & BUTTON_REL);
+    }
     return result;
 }
 static int event(int btn) {return btn;}

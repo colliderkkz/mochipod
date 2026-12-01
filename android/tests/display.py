@@ -14,7 +14,7 @@ read("shell", "uiautomator", "dump", "/data/local/tmp/mochipod-layout.xml")
 tree = ET.fromstring(read("exec-out", "cat", "/data/local/tmp/mochipod-layout.xml"))
 nodes = [n for n in tree.iter("node") if n.get("package") == "org.mochipod.v3"]
 buttons = [n for n in nodes if n.get("class") == "android.widget.Button"]
-assert len(buttons) == 8, "Open the game and close the theme selector"
+assert len(buttons) == 4, "Open the game and close the theme selector"
 image = Image.open(io.BytesIO(read("exec-out", "screencap", "-p"))).convert("RGB")
 rects = []
 for button in buttons:
@@ -32,4 +32,4 @@ lcd = image.crop(bounds)
 assert lcd.width * 3 == lcd.height * 4, bounds
 colors = lcd.getcolors(2)
 assert colors is not None and len(colors) == 2, "Expected exactly two LCD colors"
-print(f"{image.width}x{image.height}: LCD {lcd.width}x{lcd.height}, two colors, eight visible controls")
+print(f"{image.width}x{image.height}: LCD {lcd.width}x{lcd.height}, two colors, three keys and the theme selector")

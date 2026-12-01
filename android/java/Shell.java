@@ -5,24 +5,25 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.view.*;
 import android.widget.*;
-import java.util.*;
+
 
 final class Shell extends FrameLayout {
     static final String[] names={"奶油白","樱花粉","薄荷绿","梦幻紫","经典银","午夜蓝"};
-    // Case highlight, base, bezel, key, lettering, LCD glass, LCD ink, accent.
+    static final int BACKDROP=0xff171817;
+    // Body, rim, bezel, key, lettering, LCD glass and LCD ink.
     static final String[] finishes={
-        "fff9e9 e5d8bc 857c67 fbf2de 514a3c ccd3ae 303c2e b27d47",
-        "fff1ec e4afba 9c717d f9dce2 654651 d5cdb5 423638 bc657e",
-        "e6f7e9 a8d1c2 64887d def1dd 365b50 c4d7b6 253f34 528b78",
-        "f5f0ff c6b5df 877498 eadefa 574666 d1cfbd 3b3444 936fb0",
-        "f7f8f7 bdc1c4 747a7a e7e9e8 43494a cdd3c1 303937 77868a",
-        "394862 192639 0f192a 475973 ecdfc8 c1cabe 273444 c49d62"
+        "efe8da cabfaf d5cab7 d9cebb 615c52 b9c4a0 414c36",
+        "f0cfd7 dba9b8 deb0bf e2b2c1 694d58 c8c9af 494d38",
+        "c7e1d5 97c1ae a2c7b6 9fc5b2 455e53 b7c9a6 3e503c",
+        "dcd0e8 b6a1cc bca9cd c3afd5 584e65 c3c3b1 454737",
+        "d4d6dc abb0b7 b0b5bd b4b8bf 50565e bac4a5 414b38",
+        "414e6b 7382a4 7686a5 7f8eab f2f0ee b0c1aa 38493c"
     };
-    final int[] colors=new int[8];
+    final int[] colors=new int[7];
     final Game game;
     final LCD lcd;
     final Button theme;
-    final Key[] keys=new Key[7];
+    final Key[] keys=new Key[3];
     final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     int selected;
     float unit,top,mid;
@@ -30,13 +31,13 @@ final class Shell extends FrameLayout {
     Shell(Game game) {
         super(game);this.game=game;setWillNotDraw(false);setMotionEventSplittingEnabled(true);
         lcd=new LCD();addView(lcd);
-        String[] labels={"▲","▼","◀","▶","●","MENU","PLAY"};
-        String[] descriptions={"上一项","下一项","左 / A","右 / C","确认 / B","返回 / 长按退出","状态"};
-        int[] codes={2,1,32,64,4,8,16};
-        for(int i=0;i<7;i++) {
+        String[] labels={"A","B","C"};
+        String[] descriptions={"A · 选择 / 游戏左键","B · 确认 / 游戏中键","C · 返回 / 游戏右键"};
+        int[] codes={32,4,64};
+        for(int i=0;i<keys.length;i++) {
             keys[i]=new Key(labels[i],descriptions[i],codes[i]);addView(keys[i]);
         }
-        theme=new Button(game);theme.setText("外壳");theme.setTextSize(13);
+        theme=new Button(game);theme.setText("CONNECTION  ◦");theme.setLetterSpacing(.08f);theme.setStateListAnimator(null);
         theme.setContentDescription("选择外壳主题");theme.setPadding(0,0,0,0);
         theme.setOnClickListener(v->choose());addView(theme);
         apply(game.getPreferences(0).getInt("shell",0));
@@ -44,11 +45,11 @@ final class Shell extends FrameLayout {
     void apply(int index) {
         selected=Math.max(0,Math.min(5,index));
         String[] tokens=finishes[selected].split(" ");
-        for(int i=0;i<8;i++) colors[i]=Color.parseColor("#"+tokens[i]);
+        for(int i=0;i<colors.length;i++) colors[i]=Color.parseColor("#"+tokens[i]);
         for(Key k:keys) k.finish();
         theme.setBackgroundColor(Color.TRANSPARENT);theme.setTextColor(colors[4]);
-        game.getWindow().setStatusBarColor(colors[0]);game.getWindow().setNavigationBarColor(colors[1]);
-        game.getWindow().getDecorView().setSystemUiVisibility(selected==5?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        game.getWindow().setStatusBarColor(BACKDROP);game.getWindow().setNavigationBarColor(BACKDROP);
+        game.getWindow().getDecorView().setSystemUiVisibility(0);
         lcd.recolor();invalidate();
     }
     void choose() {
@@ -71,7 +72,7 @@ final class Shell extends FrameLayout {
         int owner=-1;
         final Runnable repeat=new Runnable(){public void run(){
             if(!down)return;game.send(code|256);
-            if(code<=2)postDelayed(this,130);
+            if(code==32)postDelayed(this,130);
         }};
         Key(String label,String desc,int value) {
             super(game);code=value;setText(label);setContentDescription(desc);setTextSize(15);
@@ -80,13 +81,12 @@ final class Shell extends FrameLayout {
         }
         void finish(){
             StateListDrawable bg=new StateListDrawable();
-            bg.addState(new int[]{android.R.attr.state_pressed},surface(colors[2],colors[3],1000));
-            bg.addState(new int[]{},surface(colors[3],colors[1],1000));
-            setBackground(bg);setTextColor(colors[4]);setElevation(2*getResources().getDisplayMetrics().density);
+            bg.addState(new int[]{android.R.attr.state_pressed},surface(colors[1],colors[3],1000));
+            bg.addState(new int[]{},surface(colors[3],colors[2],1000));
+            setBackground(bg);setTextColor(colors[4]);setElevation(getResources().getDisplayMetrics().density);
         }
         void cancel(){
-            // MENU and PLAY fire on release. A canceled press has no release action.
-            if(down && code!=8 && code!=16)game.send(code|128);
+            if(down)game.send(code|1024);
             owner=-1;
             down=false;removeCallbacks(repeat);setPressed(false);
         }
@@ -94,7 +94,7 @@ final class Shell extends FrameLayout {
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
                     owner=e.getPointerId(0);down=true;setPressed(true);game.send(code);
-                    if(code<=2 || code==8 || code==16)postDelayed(repeat,500);
+                    postDelayed(repeat,500);
                     break;
                 case MotionEvent.ACTION_MOVE:
                     int p=e.findPointerIndex(owner);
@@ -141,24 +141,32 @@ final class Shell extends FrameLayout {
         v.layout(l,t,l+width,t+height);
     }
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
-        unit=Math.min(getWidth()/360f,getHeight()/564f);
+        unit=Math.min(getWidth()/360f,getHeight()/570f);
         mid=getWidth()/2f;top=(getHeight()-564*unit)/2;
-        place(lcd,20,75,320,240);place(theme,292,5,52,48);
-        place(keys[0],153,337,54,49);place(keys[1],153,470,54,49);
-        place(keys[2],79,401,54,54);place(keys[3],227,401,54,54);place(keys[4],148,396,64,64);
-        place(keys[5],22,492,74,48);place(keys[6],264,492,74,48);
+        place(lcd,38,152,284,213);
+        for(int i=0;i<3;i++){
+            keys[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,12*unit);
+            place(keys[i],66+i*86,428,56,56);
+        }
+        theme.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,13*unit);
+        place(theme,103,490,154,48);
     }
     @Override protected void onDraw(Canvas c){
-        paint.setShader(new LinearGradient(0,0,getWidth(),getHeight(),colors[0],colors[1],Shader.TileMode.CLAMP));
-        c.drawRect(0,0,getWidth(),getHeight(),paint);paint.setShader(null);
+        c.drawColor(BACKDROP);
         c.save();c.translate(mid-180*unit,top);c.scale(unit,unit);
-        paint.setColor(colors[4]);paint.setTypeface(Typeface.create("sans-serif-rounded",Typeface.BOLD));
-        paint.setTextSize(27);c.drawText("MochiPod",21,43,paint);
-        paint.setColor(colors[7]);c.drawCircle(154,34,3,paint);
-        paint.setColor(colors[2]);c.drawRoundRect(10,63,350,326,14,14,paint);
-        paint.setColor(colors[6]);c.drawRoundRect(16,71,344,319,5,5,paint);
-        paint.setColor(colors[2]);paint.setAlpha(46);c.drawCircle(180,428,94,paint);paint.setAlpha(255);
-        paint.setColor(colors[2]);for(int i=0;i<5;i++)c.drawRoundRect(157+i*10,542,161+i*10,549,2,2,paint);
+        paint.setColor(colors[1]);c.drawRoundRect(10,10,350,554,79,79,paint);
+        paint.setColor(colors[0]);c.drawRoundRect(14,14,346,550,75,75,paint);
+        paint.setColor(colors[2]);c.drawRoundRect(28,111,332,400,20,20,paint);
+        paint.setColor(colors[5]);c.drawRoundRect(38,126,322,390,9,9,paint);
+        paint.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        paint.setTextSize(19);paint.setColor(colors[4]);
+        String brand="MOCHIPOD";
+        float tracking=3;
+        float x=(360-paint.measureText(brand)-tracking*(brand.length()-1))/2;
+        for(int i=0;i<brand.length();i++){
+            c.drawText(brand,i,i+1,x,79,paint);
+            x+=paint.measureText(brand,i,i+1)+tracking;
+        }
         c.restore();
     }
 }

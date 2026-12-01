@@ -1,21 +1,21 @@
 # MochiPod · Android
 
-把 MochiPod V3 装进口袋。第一次打开时，用上下键选生日和名字，用中央键逐项确认。蛋约一分钟后孵化，之后按原版节奏成长。游戏内保留英文菜单。这是以 Tamagotchi Connection V3 为参考的非官方同人项目。
+把 MochiPod V3 装进口袋。第一次打开时，用左边的 A 键选生日和名字，用中间的 B 键逐项确认。蛋约一分钟后孵化，之后按原版节奏成长。游戏内保留英文菜单。这是以 Tamagotchi Connection V3 为参考的非官方同人项目。
 
-<img src="screenshots/egg.png" width="210" alt="奶油白外壳与等待孵化的蛋"> <img src="screenshots/home.png" width="210" alt="午夜蓝外壳与成体宠物"> <img src="screenshots/heading.png" width="210" alt="Heading 小游戏">
+<img src="screenshots/1.0.1/cream.png" width="210" alt="奶油白三键机身"> <img src="screenshots/1.0.1/midnight.png" width="210" alt="午夜蓝外壳与成体宠物"> <img src="screenshots/1.0.1/heading.png" width="210" alt="Heading 小游戏">
 
 ### 安装与操作
 
-在 Android 7.0 或更新版本上打开 [MochiPod 1.0.0 APK](downloads/MochiPod-1.0.0.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.0.0.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+在 Android 7.0 或更新版本上打开 [MochiPod 1.0.1 APK](downloads/MochiPod-1.0.1.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.0.1.apk`。覆盖安装保留宠物，卸载会删除本地存档。
 
 | 按键 | 在游戏里的作用 |
 |---|---|
-| ▲ / ▼ | 模拟滚轮上一项 / 下一项，按住连续转动 |
-| ◀ / ● / ▶ | 小游戏的 A / B / C；中央键同时负责确认 |
-| MENU、系统返回 | 返回上层；主画面打开菜单。按住外壳 MENU 打开保存退出确认 |
-| PLAY | 快速查看状态；时钟异常时按提示操作 |
+| A（左） | 选择下一项，按住连续选择；游戏中为左键 |
+| B（中） | 确认；游戏中为中键；在主画面或状态页长按可切换状态 |
+| C（右） | 返回或取消；游戏中为右键；在普通菜单长按打开保存退出确认 |
+| 系统返回 | 返回上层，在主画面打开菜单，也可用于离开进行中的小游戏 |
 
-原有 Classic V3 三键模式仍在 Settings → Controls 中。确认提示用中央键答 Yes、MENU 答 No。右上角「外壳」可以预览六种免费配色，点「使用」记住选择。游戏和外壳都可以离线使用。
+原版画面中的 Center 对应 B，MENU 对应 C 或系统返回。确认提示用 B 答 Yes、C 答 No。时钟异常时按屏幕提示操作。轻点机身底部的 **CONNECTION** 预览六种外壳，点「使用」保存。游戏与主题都可离线使用。
 
 ### 构建与更新
 
