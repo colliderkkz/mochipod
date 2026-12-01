@@ -2,28 +2,36 @@
 
 把 MochiPod V3 装进口袋。第一次打开时，用左边的 A 键选生日和名字，用中间的 B 键逐项确认。蛋约一分钟后孵化，之后按原版节奏成长。游戏内保留英文菜单。这是以 Tamagotchi Connection V3 为参考的非官方同人项目。
 
-<img src="screenshots/1.0.2/home.png" width="240" alt="樱花粉三键机身">
+## 安装 1.1.1
 
-### 安装与操作
+适用于 Android 7.0 及以上。已有玩家可直接覆盖安装，保留宠物存档和设置。使用 adb 时，在仓库根目录运行 `adb install -r android/downloads/MochiPod-1.1.1.apk`。
 
-在 Android 7.0 或更新版本上打开 [MochiPod 1.1.1 APK](downloads/MochiPod-1.1.1.apk)，按系统提示安装。也可以运行 `adb install -r android/downloads/MochiPod-1.1.1.apk`。覆盖安装保留宠物，卸载会删除本地存档。
+**[下载签名 APK](https://github.com/colliderkkz/mochipod/raw/refs/tags/apk-v1.1.1/android/downloads/MochiPod-1.1.1.apk)** · [版本说明及 SHA-256](releases/apk-v1.1.1.md)
 
-**1.1.1 应用图标**　在 Settings → App Icon 中选择九款像素掌机图标。默认款是奶油麻薯，勾号标记当前使用的图标。触屏模式可直接点预览，两种模式都可用 A 移动、B 应用、C 返回。桌面图标和机身外壳分别保存。切换后桌面可能需要片刻刷新。
+## 在掌机上操作
 
-[九款预览](icons/preview.png) · [原始像素 PNG](icons/MochiPod-pixels.zip) · [模拟器桌面效果](screenshots/1.1.1/launcher-nine.png)
-
-**1.1.0 交互更新**　新安装默认可以直接点主画面的功能图标。在餐食、商店和道具页面，点左右像素箭头浏览，点当页的项目确认。状态页也可以点内容翻到下一页。游戏内的菜单沿用英文。
-
-已有玩家覆盖安装后默认使用三键。要切换，按系统返回打开 Menu，进入 Settings → Interaction。选 Classic（经典模式）或 Touch（触屏模式），按 B 确认。设置立即生效并保存在本机。Touch 下也可以随时使用三键。桌面图标已更新为像素宠物掌机。
-
-| 按键 | 在游戏里的作用 |
+| 交互模式 | 操作 |
 |---|---|
-| A（左） | 选择下一项，按住连续选择；游戏中为左键 |
-| B（中） | 确认；游戏中为中键；在主画面或状态页长按可切换状态 |
-| C（右） | 返回或取消；游戏中为右键；在普通菜单长按打开保存退出确认 |
-| 系统返回 | 返回上层，在主画面打开菜单，也可用于离开进行中的小游戏 |
+| 经典三键（Classic） | A 选择下一项，B 确认，C 返回或取消。游戏中的 Center 对应 B，MENU 对应 C 或系统返回。 |
+| 触屏（Touch） | 点功能图标进入页面，点当前食物、商品或道具确认选择；点左右像素箭头翻页。A/B/C 随时可用。Flag 和 Memory 继续用三键。 |
 
-原版画面中的 Center 对应 B，MENU 对应 C 或系统返回。确认提示用 B 答 Yes、C 答 No。时钟异常时按屏幕提示操作。轻点屏幕右上角的三色圆点 预览六种外壳，点「使用」保存。游戏与主题都可离线使用。
+新安装默认启用触屏。从 1.0.x 升级默认保留经典三键，从 1.1.0 升级沿用已选模式。在主画面按系统返回打开 Menu，进入 **Settings → Interaction** 切换，选择立即生效并保存。长按 A 可连续选择，主画面长按 B 可打开状态页，普通菜单中长按 C 可打开保存退出确认。
+
+<img src="screenshots/1.1.0/food.png" width="198" alt="Android 模拟器运行截图：樱花粉外壳、三颗按键和可翻页的餐食菜单"> <img src="screenshots/1.1.1/picker.png" width="198" alt="Android 模拟器运行截图：三列图标选择网格，勾号标出当前图标">
+
+## 外壳与桌面图标
+
+**六款外壳**　点主界面右上角的三色圆点，预览奶油白、樱花粉、薄荷绿、梦幻紫、经典银和午夜蓝，点「使用」保存。
+
+**九款桌面图标**　在 **Settings → App Icon** 选择。默认是奶油麻薯，图标与机身外壳可自由搭配。触屏模式可直接点预览，两种模式都可用 A 移动、B 应用、C 返回。部分桌面需要片刻刷新。
+
+<img src="icons/preview.png" width="480" alt="九款像素桌面图标：奶油麻薯、草莓牛奶、薄荷苏打、蓝莓奶霜、柠檬布丁、海盐汽水、经典银、午夜蓝、蜜桃果冻">
+
+[六款外壳截图](screenshots/1.0.1/shells.jpg) · [九款原始像素 PNG](icons/MochiPod-pixels.zip) · [Android 桌面实际效果](screenshots/1.1.1/launcher-nine.png)
+
+## 测试范围
+
+交互与小游戏已在 Android 11 模拟器验证。九款图标在 Android 11、13 的 AOSP 模拟器上完成切换测试，覆盖安装也已核对存档。Android 7.x 桌面、ARM 真机手感与音频延迟，以及各厂商桌面的刷新时间、快捷方式保留和主题着色效果尚未实机验证。[逐项测试记录](VERIFICATION.md)
 
 ### 构建与更新
 

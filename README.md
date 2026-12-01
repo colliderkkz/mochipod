@@ -1,6 +1,8 @@
 <h1 align="center">MochiPod</h1>
 <p align="center"><i>A little Tamagotchi for your iPod.</i></p>
 
+**Android 版** · [MochiPod APK 下载、操作与截图](android/README.md)
+
 MochiPod 是一个在 iPod Classic 上复刻拓麻歌子 V3 的游戏。装上 Rockbox，屏幕里就能住进一只黑白点阵的小家伙。
 
 <p align="center">
