@@ -29,7 +29,9 @@ final class Shell extends FrameLayout {
     int selected;
     float unit,top,mid;
 
-    Shell(Game game) {
+    boolean direct;
+
+    Shell(Game game,boolean direct) {
         super(game);this.game=game;setWillNotDraw(false);setMotionEventSplittingEnabled(true);
         lcd=new LCD();addView(lcd);
         String[] labels={"A","B","C"};
@@ -53,7 +55,21 @@ final class Shell extends FrameLayout {
         theme.setStateListAnimator(null);
         theme.setContentDescription("选择外壳主题");theme.setPadding(0,0,0,0);
         theme.setOnClickListener(v->choose());addView(theme);
+        setDirect(direct);
         apply(game.getPreferences(0).getInt("shell",0));
+    }
+    void setDirect(boolean enabled) {
+        direct=enabled;cancelKeys();
+        for(Key k:keys)k.setVisibility(enabled?GONE:VISIBLE);
+        theme.setVisibility(enabled?GONE:VISIBLE);
+        updateBars();requestLayout();invalidate();
+    }
+    private void updateBars() {
+        int bg=direct?colors[5]:BACKDROP;
+        game.getWindow().setStatusBarColor(bg);game.getWindow().setNavigationBarColor(bg);
+        int flags=direct?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;
+        if(direct && android.os.Build.VERSION.SDK_INT>=26)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        game.getWindow().getDecorView().setSystemUiVisibility(flags);
     }
     void apply(int index) {
         selected=Math.max(0,Math.min(5,index));
@@ -61,8 +77,7 @@ final class Shell extends FrameLayout {
         for(int i=0;i<colors.length;i++) colors[i]=Color.parseColor("#"+tokens[i]);
         for(Key k:keys) k.finish();
         theme.setBackgroundColor(Color.TRANSPARENT);
-        game.getWindow().setStatusBarColor(BACKDROP);game.getWindow().setNavigationBarColor(BACKDROP);
-        game.getWindow().getDecorView().setSystemUiVisibility(0);
+        updateBars();
         lcd.recolor();invalidate();
     }
     void choose() {
@@ -126,7 +141,40 @@ final class Shell extends FrameLayout {
             return true;
         }
     }
-    void cancelKeys(){lcd.cancel();for(Key k:keys)k.cancel();}
+    void cancelKeys(){trackingSwipe=false;swiping=false;lcd.cancel();for(Key k:keys)k.cancel();}
+    private float swipeX,swipeY;
+    private int swipeFrame;
+    private IconPicker swipePicker;
+    private boolean trackingSwipe,swiping;
+
+    // A deliberate right swipe also works on phones with a physical system Back key.
+    // Cancel the original child before release, so the swipe never activates its tile.
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if(!direct)return super.dispatchTouchEvent(e);
+        int action=e.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN){
+            swipeX=e.getX();swipeY=e.getY();swipeFrame=lcd.eventBase;swipePicker=picker;
+            trackingSwipe=true;swiping=false;
+        }
+        if(action==MotionEvent.ACTION_CANCEL || action==MotionEvent.ACTION_POINTER_DOWN ||
+                swipeFrame!=lcd.eventBase || swipePicker!=picker)trackingSwipe=false;
+        float dx=e.getX()-swipeX,dy=Math.abs(e.getY()-swipeY);
+        boolean across=dx>=Math.max(lcd.getWidth()*.22f,48*getResources().getDisplayMetrics().density)
+                && dy<dx*.45f;
+        if(trackingSwipe && !swiping && across &&
+                (action==MotionEvent.ACTION_MOVE || action==MotionEvent.ACTION_UP)){
+            MotionEvent cancel=MotionEvent.obtain(e);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
+            swiping=true;
+        }
+        if(swiping) {
+            if(action==MotionEvent.ACTION_UP && trackingSwipe && across)game.onBackPressed();
+        } else super.dispatchTouchEvent(e);
+        if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL){
+            trackingSwipe=false;swiping=false;
+        }
+        return true;
+    }
     final class LCD extends View {
         final Bitmap bitmap=Bitmap.createBitmap(320,240,Bitmap.Config.ARGB_8888);
         final int[] pixels=new int[320*240];
@@ -196,6 +244,15 @@ final class Shell extends FrameLayout {
         v.layout(l,t,l+width,t+height);
     }
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
+        if(direct){
+            int scale=Math.min(getWidth()/4,getHeight()/3);
+            centerView(lcd,scale*4,scale*3);
+            if(picker!=null){
+                int width=Math.min(getWidth(),Math.round(360*getResources().getDisplayMetrics().density));
+                centerView(picker,width,Math.min(getHeight(),width*11/10));
+            }
+            return;
+        }
         int target=Math.round(48*getResources().getDisplayMetrics().density);
         int corner=Math.min(target,Math.min(getWidth()/4,getHeight()/6));
         unit=Math.min(getWidth()/360f,(getHeight()-corner)/564f);
@@ -210,7 +267,13 @@ final class Shell extends FrameLayout {
                       MeasureSpec.makeMeasureSpec(corner,MeasureSpec.EXACTLY));
         theme.layout(getWidth()-corner,0,getWidth(),corner);
     }
+    private void centerView(View v,int w,int h){
+        int x=(getWidth()-w)/2,y=(getHeight()-h)/2;
+        v.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY));
+        v.layout(x,y,x+w,y+h);
+    }
     @Override protected void onDraw(Canvas c){
+        if(direct){c.drawColor(colors[5]);return;}
         c.drawColor(BACKDROP);
         c.save();c.translate(mid-180*unit,top);c.scale(unit,unit);
         paint.setColor(colors[1]);c.drawRoundRect(10,10,350,554,79,79,paint);

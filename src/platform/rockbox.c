@@ -157,6 +157,9 @@ static void review_screen(uint32_t now,unsigned sec,int choice)
                 rb->lcd_putsxy(8,185,"PLAY: review count interval");
         } else rb->lcd_putsxy(8,163,"Set clock first, then reopen.");
     }
+#ifdef __ANDROID__
+    clock_touch_layout(choice,clock_can_resume(now,sec),clock_can_count(&pet,now,sec));
+#endif
     rb->lcd_update();
 }
 
@@ -173,6 +176,12 @@ static bool review_clock(enum plugin_status *stop)
         if (choice && !clock_continuous(decision,now,sec,*rb->current_tick,HZ)) choice=0;
         review_screen(now,sec,choice);
         int btn=rb->button_get_w_tmo(HZ/2);
+#ifdef __ANDROID__
+        if (btn>=TOUCH_EVENT) {
+            pressed=clock_touch_button(btn);
+            btn=pressed?pressed|BUTTON_REL:BUTTON_NONE;
+        }
+#endif
         if (btn==BUTTON_NONE) continue;
         if (btn==BUTTON_SELECT || btn==BUTTON_MENU || btn==BUTTON_PLAY) { pressed=btn; continue; }
         if (!(btn&BUTTON_REL) || (btn & ~BUTTON_REL)!=pressed) {
@@ -373,6 +382,7 @@ enum plugin_status plugin_start(const void *parameter)
             ui_command(&ui,&pet,cmd);
 #ifdef __ANDROID__
             if (before_key.page==SETTINGS && ui.page==SETTINGS && ui.choice==6 && cmd==CMD_OK) open_icons();
+            if (before_key.page==SETTINGS && ui.page==SETTINGS && ui.choice==7 && cmd==CMD_OK) open_colors();
             if (before_key.page==INTERACTION && cmd==CMD_OK) save_touch(ui.direct_touch);
 #endif
             enum Cue cue=feedback_change(before_key,&pet,&ui,cmd);

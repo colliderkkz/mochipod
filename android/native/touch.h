@@ -18,11 +18,28 @@ static void target(TouchLayout *m,int l,int t,int r,int b,enum Command cmd,int c
     m->targets[m->count++]=(TouchTarget){{l,t,r,b},cmd,choice};
 }
 
+static bool publish_layout(const TouchLayout *next)
+{
+    if (!memcmp(&layout,next,sizeof layout)) return false;
+    layout=*next;
+    touch_generation=(touch_generation+1)&0xffffff;
+    return true;
+}
+
+static const TouchTarget *event_target(int event)
+{
+    if (event<TOUCH_EVENT) return NULL;
+    int offset=event-TOUCH_EVENT, i=offset&15;
+    return (offset>>4)==touch_generation && i<layout.count ? &layout.targets[i] : NULL;
+}
+
 static bool touch_layout(Display *d,const Pet *p,const Ui *u)
 {
     TouchLayout m={.page=u->page,.selection=u->choice};
     bool browse=false;
     if (u->direct_touch) switch (u->page) {
+    case TITLE: case CLOCK: case PROGRESS:
+        target(&m,24,48,296,191,CMD_OK,-1);break;
     case HOME:
         m.step=p->setup;
         if (p->setup) {
@@ -80,7 +97,8 @@ static bool touch_layout(Display *d,const Pet *p,const Ui *u)
     case PLAYING: {
         const Play *g=&u->play;
         m.step=g->type;m.round=g->round;
-        if (g->done) target(&m,28,127,292,192,CMD_OK,-1);
+        /* Keep the result's dismissal outside the live game's response area. */
+        if (g->done) target(&m,96,47,224,82,CMD_OK,-1);
         else if (!g->finish_ticks) switch (g->type) {
         case GET:
             for (int i=0;i<3;i++) {
@@ -89,11 +107,14 @@ static bool touch_layout(Display *d,const Pet *p,const Ui *u)
                     target(&m,x,132,x+70,190,delta<0?CMD_LEFT:CMD_RIGHT,-1);
             }
             break;
-        case HEADING: {
-            int x=48+g->lane*84;
-            target(&m,x,136,x+68,192,CMD_OK,-1);
+        case HEADING:
+            for (int lane=0;lane<3;lane++) {
+                int x=48+lane*84;
+                enum Command cmd=lane==g->lane?CMD_OK:lane<g->lane?CMD_LEFT:CMD_RIGHT;
+                if (lane!=g->lane) stamp(d,x+23,156,arrows[lane<g->lane?0:2],5,5,3);
+                target(&m,x,136,x+68,192,cmd,-1);
+            }
             break;
-        }
         case BUMP:
             if (g->answered || g->ticks>=BUMP_ENTRY_TICKS) {
                 m.selection=g->answered;
@@ -101,7 +122,23 @@ static bool touch_layout(Display *d,const Pet *p,const Ui *u)
             }
             break;
         case SPRINT: target(&m,32,84,242,138,CMD_OK,-1);break;
-        /* Flag color, decoys and Memory recall must still be interpreted by the player. */
+        case FLAG:
+            /* Both response flags stay in fixed positions, including on decoy rounds. */
+            for (int side=0;side<2;side++) {
+                int x=84+side*128;
+                stamp(d,x+2,161,flags[side],5,5,4);
+                target(&m,x-20,149,x+42,192,side?CMD_RIGHT:CMD_LEFT,-1);
+            }
+            break;
+        case MEMORY:
+            if (g->ticks>=5*g->length) {
+                for (int i=0;i<3;i++) {
+                    int x=64+84*i;
+                    stamp(d,x+2,161,arrows[i],5,5,4);
+                    target(&m,x-19,149,x+44,192,((enum Command[]){CMD_LEFT,CMD_OK,CMD_RIGHT})[i],-1);
+                }
+            }
+            break;
         default: break;
         }
         break;
@@ -115,19 +152,13 @@ static bool touch_layout(Display *d,const Pet *p,const Ui *u)
             target(&m,i?288:0,81,i?320:32,151,i?CMD_NEXT:CMD_PREV,-1);
         }
     }
-    if (!memcmp(&layout,&m,sizeof m)) return false;
-    layout=m;
-    touch_generation=(touch_generation+1)&0xffffff;
-    return true;
+    return publish_layout(&m);
 }
 
 static enum Command touch_command(int event,Ui *u)
 {
-    int offset=event-TOUCH_EVENT;
-    int i=offset&15;
-    if (!u->direct_touch || offset>>4!=touch_generation || i>=layout.count ||
-        (int)u->page!=layout.page) return CMD_NONE;
-    TouchTarget *t=&layout.targets[i];
+    const TouchTarget *t=event_target(event);
+    if (!t || !u->direct_touch || (int)u->page!=layout.page) return CMD_NONE;
     if (t->choice>=0) {
         if (u->page==HOME) u->icon=t->choice;
         else u->choice=t->choice;

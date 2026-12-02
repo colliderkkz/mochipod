@@ -14,7 +14,7 @@ read("shell", "uiautomator", "dump", "/data/local/tmp/mochipod-layout.xml")
 tree = ET.fromstring(read("exec-out", "cat", "/data/local/tmp/mochipod-layout.xml"))
 nodes = [n for n in tree.iter("node") if n.get("package") == "org.mochipod.v3"]
 buttons = [n for n in nodes if n.get("class") == "android.widget.Button"]
-assert len(buttons) == 4, "Open the game and close the theme selector"
+assert len(buttons) in (0,4), "Open a gameplay page and close any selector"
 image = Image.open(io.BytesIO(read("exec-out", "screencap", "-p"))).convert("RGB")
 rects = []
 for button in buttons:
@@ -32,4 +32,15 @@ lcd = image.crop(bounds)
 assert lcd.width * 3 == lcd.height * 4, bounds
 colors = lcd.getcolors(2)
 assert colors is not None and len(colors) == 2, "Expected exactly two LCD colors"
-print(f"{image.width}x{image.height}: LCD {lcd.width}x{lcd.height}, two colors, three keys and the theme selector")
+if not buttons:
+    shell = next(n for n in nodes if n.get("class")=="android.widget.FrameLayout"
+                 and any(child is lcd_node for child in n))
+    left,top,right,bottom=map(int,re.findall(r"-?\d+",shell.get("bounds")))
+    unit=min((right-left)//4,(bottom-top)//3)
+    assert (lcd.width,lcd.height)==(unit*4,unit*3)
+    assert abs((bounds[0]-left)-(right-bounds[2]))<=1 and abs((bounds[1]-top)-(bottom-bounds[3]))<=1
+    for band in [(left,top,right,bounds[1]),(left,bounds[3],right,bottom)]:
+        if band[1]<band[3]:
+            fill=image.crop(band).getcolors(1)
+            assert fill and fill[0][1] in [color for _,color in colors]
+print(f"{image.width}x{image.height}: LCD {lcd.width}x{lcd.height}, two colors, {len(buttons)} shell buttons")

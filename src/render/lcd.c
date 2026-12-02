@@ -232,6 +232,10 @@ static void actor(Display *d,const Pet *p,enum Pose pose,unsigned frame,int x,in
     actor_as(d,p,p->stage==DEAD?V3_LEGACY:p->character,pose,frame,x,y,scale);
 }
 
+static const uint8_t flags[][5]={{31,31,31,16,16},{31,17,31,16,16}};
+
+static const uint8_t arrows[][5]={{4,8,31,8,4},{4,14,21,4,4},{4,2,31,2,4}};
+
 static void activity(Display *d,const Ui *u,const Pet *p)
 {
     const Play *g=&u->play;
@@ -252,7 +256,6 @@ static void activity(Display *d,const Ui *u,const Pet *p)
                 sheet_pose(d,0,SP_BAGS,lane==g->lane,64+lane*84,155,3,30,false);
         } else actor(d,p,IDLE_POSE,u->frame,59+g->lane*84,150-hop,2);
     } else if (g->type==FLAG) {
-        static const uint8_t flags[][5]={{31,31,31,16,16},{31,17,31,16,16}};
         if (g->hazard) stamp(d,151,108,(const uint8_t[]){7,7,4},3,3,6);
         else if (g->target==2) {
             stamp(d,110,102,flags[0],5,5,6);stamp(d,184,102,flags[1],5,5,6);
@@ -262,7 +265,6 @@ static void activity(Display *d,const Ui *u,const Pet *p)
             stamp(d,side?184:110,102,flags[g->target],5,5,6);
         }
     } else if (g->type==MEMORY) {
-        static const uint8_t arrows[][5]={{4,8,31,8,4},{4,14,21,4,4},{4,2,31,2,4}};
         int i=g->ticks/5;
         if (i>=g->length) centered(d,104,"COPY",4);
         else if (g->ticks%5<4) stamp(d,145,102,arrows[g->pattern[i]],5,5,6);
@@ -653,7 +655,7 @@ void draw_frame(Display *d,const Pet *p,const Ui *u)
     case SETTINGS:
 #ifdef __ANDROID__
         if (u->choice>=5) {
-            centered(d,60,"Settings",2);centered(d,112,u->choice==5?"Interaction":"App Icon",3);break;
+            centered(d,60,"Settings",2);centered(d,112,u->choice==5?"Interaction":u->choice==6?"App Icon":"LCD Color",3);break;
         }
 #endif
         centered(d,60,"Settings",2);

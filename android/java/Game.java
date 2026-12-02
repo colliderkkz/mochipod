@@ -51,7 +51,7 @@ public class Game extends Activity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         icons=new AppIcons(this);
         try {icons.apply(icons.selected());} catch(RuntimeException e) {message("桌面图标暂时无法同步");}
-        shell=new Shell(this);
+        shell=new Shell(this,initialTouch());
         setContentView(shell);
     }
     @Override public synchronized void onResume() {
@@ -118,14 +118,18 @@ public class Game extends Activity {
         if (!getPreferences(0).contains("directTouch")) {
             try {
                 android.content.pm.PackageInfo info=getPackageManager().getPackageInfo(getPackageName(),0);
-                saveTouch(info.firstInstallTime==info.lastUpdateTime);
+                getPreferences(0).edit().putBoolean("directTouch",info.firstInstallTime==info.lastUpdateTime).apply();
             } catch (android.content.pm.PackageManager.NameNotFoundException e) {
                 throw new IllegalStateException(e);
             }
         }
         return getPreferences(0).getBoolean("directTouch",true);
     }
-    void saveTouch(boolean direct) {getPreferences(0).edit().putBoolean("directTouch",direct).apply();}
+    void saveTouch(boolean direct) {
+        getPreferences(0).edit().putBoolean("directTouch",direct).apply();
+        runOnUiThread(()->shell.setDirect(direct));
+    }
+    void openColors(){runOnUiThread(()->{if(!isFinishing() && !isDestroyed()) shell.choose();});}
     void frame(byte[] bits,int[] regions,int base) {runOnUiThread(()->shell.lcd.frame(bits,regions,base));}
     void note(int hz,int ms,int amplitude) {
         String key=hz+"/"+ms;

@@ -66,7 +66,7 @@ int ui_count(const Ui *u,const Pet *p)
     case OPTIONS: return 5;
     #ifdef __ANDROID__
     case INTERACTION: return 2;
-    case SETTINGS: return 7;
+    case SETTINGS: return u->direct_touch?8:7;
 #else
     case SETTINGS: return 5;
 #endif
@@ -140,7 +140,7 @@ static void confirm(Ui *u,Pet *p)
 #endif
     case SETTINGS:
 #ifdef __ANDROID__
-        if (choice==6) break; /* App Icon is presented by the Android shell. */
+        if (choice>=6) break; /* App Icon and LCD Color are Android shell settings. */
         if (choice==5) {enter(u,INTERACTION);u->choice=u->direct_touch;break;}
 #endif
         if (choice==0) { enter(u,INPUT_MODE); u->choice=u->mode; }

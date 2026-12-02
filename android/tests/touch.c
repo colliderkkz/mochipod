@@ -39,8 +39,21 @@ int main(void) {
     for(int game=GET;game<ACTIVITIES;game++) {
         u.page=PLAYING;u.play=(Play){.type=game,.ticks=10,.lane=1};
         check(&p,&u);
-        assert((layout.count>0)==(game!=FLAG && game!=MEMORY));
+        assert(layout.count>0);
+        if (game==FLAG) {
+            assert(layout.count==2 && layout.targets[0].command==CMD_LEFT && layout.targets[1].command==CMD_RIGHT);
+        }
+        if (game==HEADING) {
+            assert(layout.count==3 && layout.targets[0].command==CMD_LEFT &&
+                layout.targets[1].command==CMD_OK && layout.targets[2].command==CMD_RIGHT);
+        }
+        if (game==MEMORY) {
+            assert(layout.count==3);
+            u.play.length=3;check(&p,&u);assert(layout.count==0);
+        }
         u.play.finish_ticks=2;check(&p,&u);assert(layout.count==0);
+        u.play.done=true;check(&p,&u);
+        assert(layout.count==1 && layout.targets[0].command==CMD_OK && layout.targets[0].rect[3]<84);
     }
     u.page=HOME;u.direct_touch=initial_touch;
     check(&p,&u);assert(layout.count==0);

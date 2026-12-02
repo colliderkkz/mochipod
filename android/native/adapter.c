@@ -10,6 +10,28 @@
 #include "touch.h"
 static void save_touch(bool enabled);
 static void open_icons(void);
+static void open_colors(void);
+static void clock_touch_layout(int choice,bool resume,bool count)
+{
+    TouchLayout m={.page=-1,.selection=choice};
+    if (initial_touch) {
+        if (choice) {
+            target(&m,4,158,300,182,CMD_OK,-1);
+            target(&m,4,183,300,209,CMD_BACK,-1);
+        } else {
+            target(&m,4,126,300,151,CMD_BACK,-1);
+            if (resume) target(&m,4,153,300,178,CMD_OK,-1);
+            if (resume && count) target(&m,4,179,300,207,CMD_NEXT,-1);
+        }
+    }
+    publish_layout(&m);
+}
+static int clock_touch_button(int event)
+{
+    const TouchTarget *t=event_target(event);
+    if (!t || layout.page!=-1) return BUTTON_NONE;
+    return t->command==CMD_BACK?BUTTON_MENU:t->command==CMD_OK?BUTTON_SELECT:BUTTON_PLAY;
+}
 #define wheel_command pad_command
 #include "../../src/platform/rockbox.c"
 #undef wheel_command
@@ -17,9 +39,10 @@ static void open_icons(void);
 static JNIEnv *env;
 static jobject host;
 static jmethodID clock_method,poll_method,frame_method,note_method,message_method;
-static jmethodID touch_method,icons_method;
+static jmethodID touch_method,icons_method,colors_method;
+static void open_colors(void) { (*env)->CallVoidMethod(env,host,colors_method); }
 static void open_icons(void) { (*env)->CallVoidMethod(env,host,icons_method); }
-static void save_touch(bool enabled) { (*env)->CallVoidMethod(env,host,touch_method,(jboolean)enabled); }
+static void save_touch(bool enabled) { initial_touch=enabled;(*env)->CallVoidMethod(env,host,touch_method,(jboolean)enabled); }
 static int directory;
 static long ticks;
 static Display screen;
@@ -62,7 +85,7 @@ static void flush(void) {
     jbyteArray bytes=(*env)->NewByteArray(env,sizeof screen);
     if (!bytes) return;
     (*env)->SetByteArrayRegion(env,bytes,0,sizeof screen,(jbyte *)&screen);
-    int count=pet.clock_hold?0:layout.count;
+    int count=layout.count;
     jintArray regions=(*env)->NewIntArray(env,count*4);
     if (!regions) {(*env)->DeleteLocalRef(env,bytes);return;}
     for (int i=0;i<count;i++) (*env)->SetIntArrayRegion(env,regions,4*i,4,layout.targets[i].rect);
@@ -75,7 +98,9 @@ static void clear(void) {memset(&screen,0,sizeof screen);}
 static void line(int x,int y,const char *s) {
     if (!strcmp(s,"Check date/time in Rockbox.")) s="Check Android date and time.";
     char buf[96];
-    if (!strncmp(s,"SELECT:",7)) {snprintf(buf,sizeof buf,"B:%s",s+7);s=buf;}
+    if (initial_touch && (!strncmp(s,"SELECT: ",8) || !strncmp(s,"MENU: ",6) || !strncmp(s,"PLAY: ",6)))
+        s=strchr(s,' ')+1;
+    else if (!strncmp(s,"SELECT:",7)) {snprintf(buf,sizeof buf,"B:%s",s+7);s=buf;}
     else if (!strncmp(s,"MENU:",5)) {snprintf(buf,sizeof buf,"C:%s",s+5);s=buf;}
     else if (!strncmp(s,"PLAY:",5)) {snprintf(buf,sizeof buf,"A:%s",s+5);s=buf;}
     write_text(&screen,x,y,s,&menu,1);
@@ -96,7 +121,7 @@ static void note(unsigned hz,unsigned ms,unsigned volume) {
 static int poll_event(long timeout) {
     int result=(*env)->CallIntMethod(env,host,poll_method,(jint)(timeout*10));
     sample_tick();
-    if (result>=TOUCH_EVENT) return pet.clock_hold?BUTTON_NONE:result;
+    if (result>=TOUCH_EVENT) return result;
     if (result & 1024) {
         int button=result & BUTTON_MAIN;
         if (button==BUTTON_LEFT) keys[CLICK_LEFT]=(PadKey){0};
@@ -144,6 +169,7 @@ JNIEXPORT jint JNICALL Java_org_mochipod_v3_Game_runGame(JNIEnv *e,jobject self,
     clock_method=(*e)->GetMethodID(e,cls,"wallSeconds","()J");
     poll_method=(*e)->GetMethodID(e,cls,"poll","(I)I");
     frame_method=(*e)->GetMethodID(e,cls,"frame","([B[II)V");
+    colors_method=(*e)->GetMethodID(e,cls,"openColors","()V");
     icons_method=(*e)->GetMethodID(e,cls,"openIcons","()V");
     touch_method=(*e)->GetMethodID(e,cls,"saveTouch","(Z)V");
     note_method=(*e)->GetMethodID(e,cls,"note","(III)V");
