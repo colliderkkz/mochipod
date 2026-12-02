@@ -2,6 +2,26 @@
 
 基准为 `a3b42b76dc70cbaf015705c67e715dc37a7d3bb0`。开发前，远端 main 与已有 MochiPod-apk 均指向此提交。Android 构建直接编译这一版的 C 源文件，包括 rockbox.c 的游戏循环；平台适配位于 native/adapter.c。Java 外壳使用系统 Activity、Canvas 和 AudioTrack，便于使用 SDK 直接构建。Android APK 不依赖 Rockbox 固件、Kotlin 运行库或第三方手游引擎。
 
+## 1.2.0 纯触屏布局
+
+[签名 APK](downloads/MochiPod-1.2.0.apk) 的包名为 `org.mochipod.v3`，versionCode 为 6。SHA-256 为 `9ae0f8008e6d1b58058c9a4bc8f3db1e4e48c1ed60b47aca5ecc6e5a6a39784c`。ZIP 完整性、zipalign 对齐和 APK v2 / v3 验签均通过。签名证书 SHA-256 与 1.1.1 相同，为 `72711477e8b04df25c52d686a9cd885da5f46728f8d85855701af70d13feb402`。
+
+在 Android 11（API 30）和 Android 13（API 33）的 x86_64 AOSP 模拟器上实际安装并运行。以下条件场景使用专用测试存档准备宠物年龄、病症、求婚或时钟状态，随后通过应用界面操作。小游戏的输入和结算均由交付包处理。
+
+| 检查项 | 实测结果 |
+|---|---|
+| 经典模式及覆盖升级 | 在 1.1.1 选择经典模式，使用 `adb install -r` 安装 1.2.0。首次启动前逐个比对两个 v12 存档槽的 SHA-256，均与安装前一致。启动后核对名字与世代。相同菜单下机身、LCD、三键的截图区域逐像素一致，LCD 和按键边界一致。 |
+| 模式、尺寸及返回 | 双向切换立即生效，冷启动保留选择。在 720×1280、800×1000、1080×2160、1080×2400 下核对 LCD 边界为 4:3、画面为两色、周边纯色、无三键。分别点按上下两排图标并翻页。在菜单项上向右滑动只触发返回。在 Android 13 系统手势导航下从左边缘滑入可打开游戏菜单，保存退出后可重新进入。 |
+| 养成及菜单 | 逐个进入十个主画面图标，浏览十一页状态。喂饭、零食、冲洗、给药、开关灯、表扬与训诫后读取存档检查对应数值或状态。检查商店扣款、物品使用、店员暗码领取、十位密码错误反馈、纪念品和 Notebook 六项。另走通生日及命名、孵化、求婚、婚礼、下一代接管及新蛋确认。 |
+| 六款小游戏 | Get 换道接物，Bump 点提示及力度条，Flag 分别点两面旗完成双旗回合，Heading 换道后点角色起跳，Memory 在 COPY 阶段按顺序点方向，Sprint 连点己方跑道。每款均实际取得 1 分，完成结算并点结果标题返回。 |
+| 设置、主题及图标 | 在触屏模式下打开 Controls、Display、音效、音量、暂停及恢复，选择六款 LCD 配色，并在 App Icon 网格逐一切换九个桌面入口。 |
+| 时钟异常 | 在异常时钟确认页实点取消、跳过、计入间隔、暂停退出及重开。核对冻结标记与时间推进。 |
+| 自动回归 | 11 组主机测试通过，包括存档、离线推进、成长及小游戏，绘制 26,737 帧和四页诊断画面。Android 专用的触区边界、相邻区域不重叠、输入阶段及经典三键映射测试均通过。 |
+
+本次设备测试限于模拟器。ARM 真机上的触摸手感、系统边缘手势判定及各厂商桌面的图标刷新仍待真机验证。
+
+[触屏主画面](screenshots/1.2.0/home.png) · [经典模式](screenshots/1.2.0/classic.png) · [Flag](screenshots/1.2.0/flag.png) · [Heading](screenshots/1.2.0/heading.png) · [Memory](screenshots/1.2.0/memory.png) · [切换 LCD 配色](screenshots/1.2.0/palette.png)
+
 ## 1.1.1 应用图标
 
 交付包为 `org.mochipod.v3`，versionCode 5，保留 v2 / v3 签名。APK SHA-256 为 `1e1d0f6b548e8a7d6b38aec92e43b3544fea40a0d8b0d1d3b6c31816efefc5bb`。证书 SHA-256 与 1.1.0 相同。

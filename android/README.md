@@ -1,29 +1,31 @@
 # MochiPod · Android
 
-把 MochiPod V3 装进口袋。第一次打开时，用左边的 A 键选生日和名字，用中间的 B 键逐项确认。蛋约一分钟后孵化，之后按原版节奏成长。游戏内保留英文菜单。这是以 Tamagotchi Connection V3 为参考的非官方同人项目。
+把 MochiPod V3 装进口袋。第一次打开时，用 LCD 两侧的小箭头选生日和名字，点当前项确认。经典模式用 A 选择、B 确认。蛋约一分钟后孵化，之后按原版节奏成长。游戏内保留英文菜单。这是以 Tamagotchi Connection V3 为参考的非官方同人项目。
 
-## 安装 1.1.1
+## 安装 1.2.0
 
-适用于 Android 7.0 及以上。已有玩家可直接覆盖安装，保留宠物存档和设置。使用 adb 时，在仓库根目录运行 `adb install -r android/downloads/MochiPod-1.1.1.apk`。
+适用于 Android 7.0 及以上。已有玩家可直接覆盖安装，保留宠物存档和设置。使用 adb 时，在仓库根目录运行 `adb install -r android/downloads/MochiPod-1.2.0.apk`。
 
-**[下载签名 APK](https://github.com/colliderkkz/mochipod/raw/refs/tags/apk-v1.1.1/android/downloads/MochiPod-1.1.1.apk)** · [版本说明及 SHA-256](releases/apk-v1.1.1.md)
+**[下载 1.2.0 签名 APK](downloads/MochiPod-1.2.0.apk)** · [测试记录与校验值](VERIFICATION.md)
 
 ## 在掌机上操作
 
 | 交互模式 | 操作 |
 |---|---|
 | 经典三键（Classic） | A 选择下一项，B 确认，C 返回或取消。游戏中的 Center 对应 B，MENU 对应 C 或系统返回。 |
-| 触屏（Touch） | 点功能图标进入页面，点当前食物、商品或道具确认选择；点左右像素箭头翻页。A/B/C 随时可用。Flag 和 Memory 继续用三键。 |
+| 触屏（Touch） | 原版 LCD 按 4:3 放大居中。点图标进入功能，点当前项目确认，点像素箭头翻页。向右滑动或使用系统返回手势回到上层，在主画面可用同样的手势打开 Menu。 |
 
-新安装默认启用触屏。从 1.0.x 升级默认保留经典三键，从 1.1.0 升级沿用已选模式。在主画面按系统返回打开 Menu，进入 **Settings → Interaction** 切换，选择立即生效并保存。长按 A 可连续选择，主画面长按 B 可打开状态页，普通菜单中长按 C 可打开保存退出确认。
+新安装默认启用触屏。从 1.0.x 升级默认保留经典三键，从 1.1.x 升级沿用已选模式。在主画面按系统返回打开 Menu，进入 **Settings → Interaction** 切换，选择立即生效并保存。经典模式长按 A 可连续选择，主画面长按 B 可打开状态页，普通菜单中长按 C 可打开保存退出确认。
 
-<img src="screenshots/1.1.0/food.png" width="198" alt="Android 模拟器运行截图：樱花粉外壳、三颗按键和可翻页的餐食菜单"> <img src="screenshots/1.1.1/picker.png" width="198" alt="Android 模拟器运行截图：三列图标选择网格，勾号标出当前图标">
+Get 点篮子换道；Bump 点 PUSH B 提示及力度条；Flag 按提示点实心旗、空心旗或依次点两旗，假旗时等待；Heading 点空道的箭头移动，点角色起跳；Memory 在 COPY 出现后按顺序点方向；Sprint 连点己方跑道。结算后点 WIN / END 返回。
+
+<img src="screenshots/1.2.0/home.png" width="190" alt="纯触屏主画面"> <img src="screenshots/1.2.0/classic.png" width="190" alt="经典模式机身与三键"> <img src="screenshots/1.2.0/memory.png" width="190" alt="Memory 在 COPY 阶段显示三个方向输入">
 
 ## 外壳与桌面图标
 
-**六款外壳**　点主界面右上角的三色圆点，预览奶油白、樱花粉、薄荷绿、梦幻紫、经典银和午夜蓝，点「使用」保存。
+**六款外壳**　经典模式点主界面右上角的三色圆点，预览奶油白、樱花粉、薄荷绿、梦幻紫、经典银和午夜蓝，点「使用」保存。触屏模式在 **Settings → LCD Color** 选择同一组主题，颜色应用于 LCD 和周围背景。
 
-**九款桌面图标**　在 **Settings → App Icon** 选择。默认是奶油麻薯，图标与机身外壳可自由搭配。触屏模式可直接点预览，两种模式都可用 A 移动、B 应用、C 返回。部分桌面需要片刻刷新。
+**九款桌面图标**　在 **Settings → App Icon** 选择。默认是奶油麻薯，图标与机身外壳可自由搭配。触屏模式可直接点预览，经典模式用 A 移动、B 应用、C 返回。部分桌面需要片刻刷新。
 
 <img src="icons/preview.png" width="480" alt="九款像素桌面图标：奶油麻薯、草莓牛奶、薄荷苏打、蓝莓奶霜、柠檬布丁、海盐汽水、经典银、午夜蓝、蜜桃果冻">
 
@@ -31,7 +33,7 @@
 
 ## 测试范围
 
-交互与小游戏已在 Android 11 模拟器验证。九款图标在 Android 11、13 的 AOSP 模拟器上完成切换测试，覆盖安装也已核对存档。Android 7.x 桌面、ARM 真机手感与音频延迟，以及各厂商桌面的刷新时间、快捷方式保留和主题着色效果尚未实机验证。[逐项测试记录](VERIFICATION.md)
+本版在 Android 11 和 13 的 AOSP 模拟器上实测。六款小游戏均用纯触屏得分并结算，四种屏幕尺寸通过触区检查，1.1.1 覆盖升级前后的存档槽校验值一致。Android 7.x 桌面、ARM 真机手感与音频延迟，以及各厂商桌面的刷新时间、快捷方式保留和主题着色效果尚未实机验证。[逐项测试记录](VERIFICATION.md)
 
 ### 构建与更新
 
